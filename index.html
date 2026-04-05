@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Motorista Seguro Pro</title>
+  <style>
+    :root {
+      --bg: #08111f;
+      --bg2: #0d182a;
+      --card: #121e33;
+      --card2: #172742;
+      --line: rgba(255,255,255,0.08);
+      --text: #edf4ff;
+      --muted: #9fb2cf;
+      --blue: #4ea8ff;
+      --green: #1fca84;
+      --yellow: #f4b740;
+      --red: #ff596d;
+      --purple: #8d7cff;
+      --shadow: 0 18px 46px rgba(0,0,0,0.28);
+      --radius: 22px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(180deg, var(--bg), var(--bg2));
+      color: var(--text);
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    }
+
+    body { min-height: 100vh; }
+
+    .app {
+      max-width: 1520px;
+      margin: 0 auto;
+      padding: 18px;
+      display: grid;
+      grid-template-columns: 300px 1fr 380px;
+      gap: 18px;
+    }
+
+    .panel {
+      background: rgba(18, 30, 51, 0.94);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+
+    .sidebar {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      position: sticky;
+      top: 18px;
+      height: calc(100vh - 36px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, rgba(78,168,255,0.16), rgba(141,124,255,0.12));
+      border: 1px solid var(--line);
+    }
+
+    .logo {
+      width: 56px;
+      height: 56px;
+      border-radius: 18px;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      background: radial-gradient(circle at 30% 30%, #8ecbff, #2f76ff 70%);
+    }
+
+    .brand h1 { margin: 0; font-size: 1.02rem; }
+    .brand p { margin: 4px 0 0; color: var(--muted); font-size: 0.84rem; line-height: 1.35; }
+
+    .status {
+      padding: 14px;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--line);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .ok { background: rgba(31,202,132,0.12); color: #90efc1; }
+    .warn { background: rgba(244,183,64,0.12); color: #ffe08d; }
+    .risk { background: rgba(255,89,109,0.12); color: #ffb5bf; }
+    .info { background: rgba(78,168,255,0.12); color: #abd6ff; }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: currentColor;
+      box-shadow: 0 0 14px currentColor;
+    }
+
+    nav { display: grid; gap: 8px; }
+
+    .nav-btn {
+      width: 100%;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text);
+      border-radius: 16px;
+      padding: 13px 14px;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      transition: 0.18s ease;
+      font-size: 0.96rem;
+    }
+
+    .nav-btn:hover, .nav-btn.active {
+      background: rgba(78,168,255,0.12);
+      border-color: rgba(78,168,255,0.26);
+      transform: translateY(-1px);
+    }
+
+    .nav-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 13px;
+      display: grid;
+      place-items: center;
+      background: rgba(255,255,255,0.05);
+    }
+
+    .mini-card {
+      padding: 14px;
+      border-radius: 18px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02));
+      border: 1px solid var(--line);
+    }
+
+    .mini-card h3 { margin: 0 0 8px; font-size: 0.95rem; }
+    .mini-card p { margin: 0; color: var(--muted); font-size: 0.85rem; line-height: 1.45; }
+
+    .center {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .header {
+      padding: 18px;
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: flex-start;
+    }
+
+    .header h2 { margin: 0; font-size: 1.55rem; }
+    .header p { margin: 6px 0 0; color: var(--muted); font-size: 0.92rem; }
+
+    .chips { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+
+    .chip {
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.04);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 10px 13px;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: rgba(78,168,255,0.14);
+      border-color: rgba(78,168,255,0.28);
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1fr 360px;
+      gap: 18px;
+    }
+
+    .map-card {
+      min-height: 720px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .map-toolbar {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      right: 16px;
+      z-index: 5;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar-group { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .map-btn {
+      background: rgba(5, 10, 18, 0.72);
+      border: 1px solid rgba(255,255,255,0.12);
+      color: var(--text);
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: 0.83rem;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+    }
+
+    .map-btn.primary { background: rgba(78,168,255,0.16); border-color: rgba(78,168,255,0.28); }
+    .map-btn.alert { background: rgba(255,89,109,0.18); border-color: rgba(255,89,109,0.34); }
+
+    .map-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 15% 18%, rgba(78,168,255,0.18), transparent 25%),
+        radial-gradient(circle at 79% 12%, rgba(244,183,64,0.12), transparent 22%),
+        radial-gradient(circle at 72% 70%, rgba(141,124,255,0.13), transparent 22%),
+        linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0));
+    }
+
+    .grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px);
+      background-size: 56px 56px;
+      opacity: 0.18;
+    }
+
+    .road {
+      position: absolute;
+      border-radius: 999px;
+      background: rgba(237,244,255,0.1);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.06);
+    }
+
+    .road::after {
+      content: "";
+      position: absolute;
+      inset: 44% 6%;
+      height: 2px;
+      background: repeating-linear-gradient(90deg, rgba(255,255,255,0.46) 0 10px, transparent 10px 18px);
+    }
+
+    .r1 { width: 76%; height: 24px; left: 9%; top: 16%; transform: rotate(-11deg); }
+    .r2 { width: 64%; height: 22px; left: 20%; top: 35%; transform: rotate(10deg); }
+    .r3 { width: 72%; height: 24px; left: 7%; top: 62%; transform: rotate(-9deg); }
+    .r4 { width: 22px; height: 62%; left: 46%; top: 11%; }
+    .r5 { width: 22px; height: 50%; left: 70%; top: 28%; }
+
+    .zone {
+      position: absolute;
+      left: 12%;
+      top: 22%;
+      width: 52%;
+      height: 42%;
+      background: rgba(31,202,132,0.14);
+      border: 2px dashed rgba(31,202,132,0.88);
+      clip-path: polygon(12% 8%, 72% 0%, 96% 28%, 90% 73%, 61% 100%, 12% 86%, 0 34%);
+      filter: drop-shadow(0 0 20px rgba(31,202,132,0.24));
+    }
+
+    .danger {
+      position: absolute;
+      right: 11%;
+      top: 20%;
+      width: 19%;
+      height: 22%;
+      background: rgba(255,89,109,0.15);
+      border: 2px dashed rgba(255,89,109,0.86);
+      border-radius: 24px;
+    }
+
+    .route {
+      position: absolute;
+      left: 28%;
+      top: 50%;
+      width: 44%;
+      height: 10px;
+      border-radius: 999px;
+      transform: rotate(-23deg);
+      background: linear-gradient(90deg, #4bb0ff, #8f7dff);
+      box-shadow: 0 0 18px rgba(78,168,255,0.45);
+    }
+
+    .route::after {
+      content: "";
+      position: absolute;
+      right: -8px;
+      top: -5px;
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      background: #fff;
+      box-shadow: 0 0 14px rgba(255,255,255,0.65);
+    }
+
+    .marker, .car, .camera, .lightcam, .accident, .closed {
+      position: absolute;
+      z-index: 3;
+      display: grid;
+      place-items: center;
+      user-select: none;
+    }
+
+    .marker {
+      width: 84px;
+      min-height: 58px;
+      border-radius: 18px;
+      background: rgba(9,16,27,0.9);
+      border: 1px solid rgba(244,183,64,0.42);
+      box-shadow: 0 12px 24px rgba(0,0,0,0.28);
+      padding: 7px;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .marker strong { display: block; font-size: 0.76rem; color: #ffd986; }
+    .marker span { font-size: 0.74rem; }
+
+    .car {
+      width: 18px;
+      height: 18px;
+      border-radius: 7px;
+      box-shadow: 0 0 0 3px rgba(255,255,255,0.08);
+    }
+
+    .car::after {
+      content: "";
+      position: absolute;
+      inset: -3px;
+      border-radius: 9px;
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+
+    .me { background: #55a7ff; left: 47%; top: 53%; }
+    .c1 { background: #ff8f5a; left: 39%; top: 32%; }
+    .c2 { background: #20cb86; left: 60%; top: 45%; }
+    .c3 { background: #f062d5; left: 22%; top: 58%; }
+    .c4 { background: #f4bb41; left: 72%; top: 61%; }
+    .c5 { background: #8f7dff; left: 31%; top: 72%; }
+
+    .camera, .lightcam, .accident, .closed {
+      width: 35px;
+      height: 35px;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      font-size: 0.82rem;
+    }
+
+    .ca1 { left: 58%; top: 22%; }
+    .ca2 { left: 18%; top: 66%; }
+    .lc1 { left: 77%; top: 42%; }
+    .ac1 { left: 51%; top: 32%; }
+    .cl1 { left: 66%; top: 17%; }
+
+    .legend {
+      position: absolute;
+      left: 16px;
+      bottom: 16px;
+      z-index: 6;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .legend .pill {
+      padding: 9px 12px;
+      font-size: 0.79rem;
+      background: rgba(5,10,18,0.72);
+      border: 1px solid rgba(255,255,255,0.12);
+      color: var(--muted);
+    }
+
+    .map-bottom {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: 60px;
+      z-index: 5;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .quick {
+      background: rgba(5,10,18,0.72);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 16px;
+      padding: 12px 14px;
+      min-width: 150px;
+    }
+
+    .quick strong { display: block; font-size: 0.9rem; }
+    .quick span { display: block; margin-top: 4px; color: var(--muted); font-size: 0.8rem; }
+
+    .right-col {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .section { padding: 18px; }
+    .section h3 { margin: 0; }
+    .muted { color: var(--muted); font-size: 0.88rem; line-height: 1.45; }
+
+    .list {
+      display: grid;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--line);
+    }
+
+    .desc { margin-top: 4px; color: var(--muted); font-size: 0.79rem; }
+
+    .sos-block {
+      background: linear-gradient(180deg, rgba(255,89,109,0.2), rgba(16,27,46,0.96));
+      border: 1px solid rgba(255,89,109,0.32);
+    }
+
+    .sos-btn {
+      width: 100%;
+      border: none;
+      border-radius: 24px;
+      padding: 18px;
+      background: linear-gradient(180deg,#ff6274,#dc294b);
+      color: #fff;
+      font-size: 1.26rem;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      box-shadow: 0 16px 28px rgba(220,41,75,0.35);
+      cursor: pointer;
+    }
+
+    .chat {
+      display: grid;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .bubble {
+      padding: 12px 14px;
+      border-radius: 16px;
+      font-size: 0.9rem;
+      line-height: 1.45;
+    }
+
+    .bubble.user { background: rgba(78,168,255,0.14); margin-left: 24px; }
+    .bubble.ai { background: rgba(255,255,255,0.05); margin-right: 18px; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .card-sm, .metric {
+      padding: 14px;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--line);
+    }
+
+    .card-sm strong, .metric strong { display: block; }
+    .card-sm span { display: block; margin-top: 4px; color: var(--muted); font-size: 0.81rem; }
+    .active-card { background: rgba(78,168,255,0.12); border-color: rgba(78,168,255,0.28); }
+
+    .metric small { display: block; color: var(--muted); font-size: 0.82rem; }
+    .metric strong { margin-top: 8px; font-size: 1.32rem; }
+
+    .bar {
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.08);
+      overflow: hidden;
+      margin-top: 10px;
+    }
+
+    .bar i {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg,var(--green),var(--blue));
+    }
+
+    .bottom {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    .db-box {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 18px;
+      background: rgba(141,124,255,0.1);
+      border: 1px solid rgba(141,124,255,0.24);
+    }
+
+    .db-box strong { display: block; margin-bottom: 6px; }
+
+    .floating-sos, .floating-voice {
+      position: fixed;
+      right: 28px;
+      border: none;
+      border-radius: 999px;
+      cursor: pointer;
+      z-index: 40;
+      color: #fff;
+      font-weight: 800;
+    }
+
+    .floating-sos {
+      bottom: 28px;
+      width: 80px;
+      height: 80px;
+      background: linear-gradient(180deg,#ff6274,#dc294b);
+      box-shadow: 0 18px 40px rgba(220,41,75,0.45);
+    }
+
+    .floating-voice {
+      bottom: 122px;
+      width: 64px;
+      height: 64px;
+      background: linear-gradient(180deg,#55a7ff,#2d75ff);
+      font-size: 1.2rem;
+      box-shadow: 0 18px 34px rgba(45,117,255,0.35);
+    }
+
+    .footer-note {
+      max-width: 1520px;
+      margin: 0 auto;
+      padding: 0 18px 22px;
+      color: var(--muted);
+      font-size: 0.84rem;
+    }
+
+    .footer-note .panel { padding: 14px 16px; }
+
+    @media (max-width: 1280px) {
+      .app { grid-template-columns: 1fr; }
+      .sidebar { position: static; height: auto; }
+      .hero, .bottom { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 760px) {
+      .app { padding: 12px; }
+      .header { flex-direction: column; }
+      .chips { justify-content: flex-start; }
+      .map-card { min-height: 560px; }
+      .grid-2 { grid-template-columns: 1fr; }
+      .floating-sos { right: 18px; bottom: 18px; width: 72px; height: 72px; }
+      .floating-voice { right: 18px; bottom: 102px; width: 58px; height: 58px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar panel">
+      <div class="brand">
+        <div class="logo">MS</div>
+        <div>
+          <h1>Motorista Seguro Pro</h1>
+          <p>Mapa avançado, segurança em tempo real, controle de ganhos, login, backup e base pronta para monetização.</p>
+        </div>
+      </div>
+
+      <div class="status">
+        <div class="pill ok"><span class="dot"></span> Modo Segurança ativo</div>
+        <p class="muted" style="margin-top:10px;">SOS sobre outros apps · login com Gmail/celular · backup automático · base pronta para monetização.</p>
+      </div>
+
+      <nav>
+        <button class="nav-btn active"><span class="nav-icon">🏠</span>Início</button>
+        <button class="nav-btn"><span class="nav-icon">🗺️</span>Mapa</button>
+        <button class="nav-btn"><span class="nav-icon">📊</span>Controle de ganhos</button>
+        <button class="nav-btn"><span class="nav-icon">🔒</span>Segurança</button>
+        <button class="nav-btn"><span class="nav-icon">🔐</span>Login e conta</button>
+        <button class="nav-btn"><span class="nav-icon">💎</span>Planos</button>
+        <button class="nav-btn"><span class="nav-icon">⚙️</span>Configurações</button>
+      </nav>
+
+      <div class="mini-card">
+        <h3>Banco de dados pronto para integrar</h3>
+        <p>Este HTML já traz estrutura visual e script base com armazenamento local simulando dados de motorista, conta, assinatura, contatos, ganhos e gravações.</p>
+      </div>
+
+      <div class="mini-card">
+        <h3>Monetização preparada</h3>
+        <p>Planos Free, Pro e Premium, indicação, upgrade, status da assinatura e área pronta para conectar pagamentos depois.</p>
+      </div>
+
+      <div class="mini-card">
+        <h3>Recuperação da conta</h3>
+        <p>Entrada com Gmail ou celular, sincronização de zona, contatos, ganhos, preferências e gravações salvas na nuvem.</p>
+      </div>
+    </aside>
+
+    <main class="center">
+      <section class="panel header">
+        <div>
+          <h2>Home do motorista</h2>
+          <p>Layout completo do app com mapa estilo Uber/Waze, SOS, postos, carrinhos online, IA por voz, banco pronto para integrar e monetização futura.</p>
+        </div>
+        <div class="chips">
+          <button class="chip active">Modo Simples</button>
+          <button class="chip">Modo Inteligente</button>
+          <button class="chip active">Modo Noite</button>
+          <button class="chip">Login ativo</button>
+          <button class="chip">Backup</button>
+          <button class="chip">Monetização</button>
+        </div>
+      </section>
+
+      <section class="hero">
+        <section class="panel map-card">
+          <div class="map-toolbar">
+            <div class="toolbar-group">
+              <button class="map-btn primary">📍 Centralizar</button>
+              <button class="map-btn">🏠 Ir para casa</button>
+              <button class="map-btn">⛽ Posto mais barato</button>
+              <button class="map-btn">🛑 Parada segura</button>
+            </div>
+            <div class="toolbar-group">
+              <button class="map-btn">👥 Carrinhos online</button>
+              <button class="map-btn">🚧 Rua fechada</button>
+              <button class="map-btn">📷 Radar</button>
+              <button class="map-btn alert">SOS</button>
+            </div>
+          </div>
+
+          <div class="map-bg"></div>
+          <div class="grid"></div>
+          <div class="road r1"></div>
+          <div class="road r2"></div>
+          <div class="road r3"></div>
+          <div class="road r4"></div>
+          <div class="road r5"></div>
+          <div class="zone"></div>
+          <div class="danger"></div>
+          <div class="route"></div>
+
+          <button class="marker" style="left:18%;top:28%">
+            <strong>Posto Via Norte</strong>
+            <span>Gas R$ 6,09</span>
+          </button>
+          <button class="marker" style="left:64%;top:31%">
+            <strong>Posto Bela Vista</strong>
+            <span>Et R$ 4,49</span>
+          </button>
+          <button class="marker" style="left:56%;top:67%">
+            <strong>Posto Sol</strong>
+            <span>Gas R$ 5,98</span>
+          </button>
+
+          <div class="car me"></div>
+          <div class="car c1"></div>
+          <div class="car c2"></div>
+          <div class="car c3"></div>
+          <div class="car c4"></div>
+          <div class="car c5"></div>
+
+          <div class="camera ca1">📷</div>
+          <div class="camera ca2">📷</div>
+          <div class="lightcam lc1">🚦</div>
+          <div class="accident ac1">⚠️</div>
+          <div class="closed cl1">🚧</div>
+
+          <div class="map-bottom">
+            <div class="quick">
+              <strong>Zona ativa</strong>
+              <span>Limite de 500 km configurado</span>
+            </div>
+            <div class="quick">
+              <strong>Melhor posto</strong>
+              <span>Posto Sol · 2,1 km · R$ 5,98</span>
+            </div>
+            <div class="quick">
+              <strong>Conta</strong>
+              <span>Login com Gmail sincronizado</span>
+            </div>
+            <div class="quick">
+              <strong>Plano</strong>
+              <span>Pro ativo · cobrança futura</span>
+            </div>
+          </div>
+
+          <div class="legend">
+            <div class="pill">🟢 Zona ativa</div>
+            <div class="pill">🔴 Risco alto</div>
+            <div class="pill">⛽ Postos com preço</div>
+            <div class="pill">🚗 Motoristas online</div>
+            <div class="pill">📷 Radar</div>
+          </div>
+        </section>
+
+        <aside class="right-col">
+          <section class="panel section sos-block">
+            <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;">
+              <div>
+                <h3>SOS Emergência</h3>
+                <p class="muted">Mensagem via WhatsApp com localização ao vivo para até 7 contatos, gravação automática e modo silencioso.</p>
+              </div>
+              <span class="pill risk">Ativo</span>
+            </div>
+            <div style="margin-top:14px;">
+              <button class="sos-btn">ATIVAR SOS</button>
+            </div>
+            <div class="list">
+              <div class="row">
+                <div>
+                  <strong>Palavras secretas</strong>
+                  <div class="desc">3 frases configuradas</div>
+                </div>
+                <span class="pill ok">Ligado</span>
+              </div>
+              <div class="row">
+                <div>
+                  <strong>Backup das gravações</strong>
+                  <div class="desc">Celular + nuvem</div>
+                </div>
+                <span class="pill info">Duplo</span>
+              </div>
+              <div class="row">
+                <div>
+                  <strong>Recuperação da conta</strong>
+                  <div class="desc">Reinstalou? Recupera tudo ao entrar</div>
+                </div>
+                <span class="pill warn">Pronto</span>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel section">
+            <h3>Assistente na Home</h3>
+            <p class="muted">Conversa contínua em tempo real: o motorista fala, a IA responde e mantém contexto.</p>
+            <div class="chat">
+              <div class="bubble user">Tem posto barato perto?</div>
+              <div class="bubble ai">Sim. O Posto Sol está a 2,1 km por R$ 5,98. Deseja traçar a rota completa?</div>
+              <div class="bubble user">Sim. E minha conta está salva?</div>
+              <div class="bubble ai">Sim. Seu backup está ativo. Gravações, contatos, zona e ganhos podem ser recuperados ao entrar com Gmail ou celular.</div>
+            </div>
+            <div class="grid-2">
+              <div class="card-sm active-card"><strong>IA Motorista Seguro</strong><span>Nome padrão</span></div>
+              <div class="card-sm"><strong>Assistente</strong><span>Nome simples</span></div>
+              <div class="card-sm"><strong>Voz feminina</strong><span>Tom amigável</span></div>
+              <div class="card-sm active-card"><strong>Voz masculina</strong><span>Tom firme</span></div>
+            </div>
+          </section>
+        </aside>
+      </section>
+
+      <section class="bottom">
+        <section class="panel section">
+          <h3>Login, conta e recuperação</h3>
+          <p class="muted">Entrada com Gmail ou número de celular e recuperação completa do aplicativo em novo aparelho.</p>
+          <div class="list">
+            <div class="row">
+              <div>
+                <strong>Entrar com Gmail</strong>
+                <div class="desc">Sincroniza dados da conta e do app</div>
+              </div>
+              <span class="pill ok">Disponível</span>
+            </div>
+            <div class="row">
+              <div>
+                <strong>Entrar com celular</strong>
+                <div class="desc">Código SMS para verificar</div>
+              </div>
+              <span class="pill info">Disponível</span>
+            </div>
+            <div class="row">
+              <div>
+                <strong>Recuperação em novo aparelho</strong>
+                <div class="desc">Restaura zona, contatos, ganhos, IA e gravações na nuvem</div>
+              </div>
+              <span class="pill warn">Pronto</span>
+            </div>
+          </div>
+          <div class="db-box">
+            <strong>Estrutura pronta para banco de dados</strong>
+            <span class="muted">Usuários, autenticação, contatos, zonas, gravações, ganhos, assinaturas e indicações já estão previstos no HTML e no script para integrar backend depois.</span>
+          </div>
+        </section>
+
+        <section class="panel section">
+          <h3>Controle de ganhos</h3>
+          <p class="muted">Ganhos, gastos, lucro, metas e desempenho com nome padronizado.</p>
+          <div class="grid-2">
+            <div class="metric"><small>Ganho do dia</small><strong>R$ 284</strong></div>
+            <div class="metric"><small>Lucro estimado</small><strong>R$ 197</strong></div>
+            <div class="metric"><small>Tempo online</small><strong>7h 18m</strong></div>
+            <div class="metric"><small>Meta diária</small><strong>81%</strong><div class="bar"><i style="width:81%"></i></div></div>
+          </div>
+          <div class="list">
+            <div class="row">
+              <div>
+                <strong>Histórico salvo</strong>
+                <div class="desc">Ganhos podem ser recuperados ao trocar de aparelho</div>
+              </div>
+              <span class="pill ok">Backup</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel section">
+          <h3>Monetização e planos</h3>
+          <p class="muted">Sistema visual pronto para monetizar depois com planos, status da assinatura e upgrade.</p>
+          <div class="grid-2">
+            <div class="card-sm"><strong>Free</strong><span>Mapa básico, SOS, zona e ganhos simples</span></div>
+            <div class="card-sm active-card"><strong>Pro</strong><span>IA por voz, filtros de postos e mapa completo</span></div>
+            <div class="card-sm"><strong>Premium</strong><span>Nuvem avançada, IA avançada e prioridade</span></div>
+            <div class="card-sm"><strong>Empresas</strong><span>Frotas e gestão ampliada</span></div>
+          </div>
+          <div class="list">
+            <div class="row">
+              <div>
+                <strong>Status da assinatura</strong>
+                <div class="desc">Visual pronto para ligar com Stripe, Mercado Pago ou Play Store</div>
+              </div>
+              <span class="pill info">Pro</span>
+            </div>
+            <div class="row">
+              <div>
+                <strong>Programa de indicação</strong>
+                <div class="desc">R$ 1,00 por motorista indicado que pagar e ficar ativo</div>
+              </div>
+              <span class="pill warn">Pix</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel section">
+          <h3>Base de dados simulada</h3>
+          <p class="muted">Este HTML já inclui uma camada local para armazenar dados de exemplo e facilitar a integração futura.</p>
+          <div class="list">
+            <div class="row">
+              <div>
+                <strong>Tabelas previstas</strong>
+                <div class="desc">users, plans, subscriptions, earnings, recordings, referrals, emergency_contacts, zones</div>
+              </div>
+              <span class="pill ok">Pronto</span>
+            </div>
+            <div class="row">
+              <div>
+                <strong>Armazenamento atual</strong>
+                <div class="desc">localStorage simulando conta, plano e preferências</div>
+              </div>
+              <span class="pill info">Local</span>
+            </div>
+            <div class="row">
+              <div>
+                <strong>Próxima integração</strong>
+                <div class="desc">Firebase, Supabase, PostgreSQL ou backend próprio</div>
+              </div>
+              <span class="pill warn">Depois</span>
+            </div>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <aside class="right-col">
+      <section class="panel section">
+        <h3>Indique e Ganhe</h3>
+        <p class="muted">Cada motorista ganha R$ 1,00 por cada indicado que assinar, pagar e permanecer ativo.</p>
+        <div class="list">
+          <div class="row">
+            <div>
+              <strong>Link de indicação</strong>
+              <div class="desc" id="referralLinkText">https://motoristaseguro.pro/convite/MSP-001</div>
+            </div>
+            <button class="pill info" id="copyReferralBtn" style="border:none;cursor:pointer;">Copiar</button>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="metric"><small>Total convidados</small><strong id="refTotal">6</strong></div>
+          <div class="metric"><small>Ativos este mês</small><strong id="refActive">3</strong></div>
+          <div class="metric" style="grid-column: span 2;"><small>Ganhos acumulados</small><strong id="refEarnings">R$ 18,00</strong></div>
+        </div>
+      </section>
+
+      <section class="panel section">
+        <h3>Postos destacados</h3>
+        <div class="list">
+          <div class="row"><div><strong>Posto Sol</strong><div class="desc">Gasolina R$ 5,98 · 2,1 km</div></div><span class="pill ok">Melhor preço</span></div>
+          <div class="row"><div><strong>Via Norte</strong><div class="desc">Gasolina R$ 6,09 · 1,4 km</div></div><span class="pill info">Mais perto</span></div>
+          <div class="row"><div><strong>Bela Vista</strong><div class="desc">Etanol R$ 4,49 · 3,2 km</div></div><span class="pill warn">Avaliado</span></div>
+        </div>
+      </section>
+
+      <section class="panel section">
+        <h3>Status do sistema</h3>
+        <div class="list">
+          <div class="row"><div><strong>Conta</strong><div class="desc" id="accountStatus">Não conectado</div></div><span class="pill info" id="accountPlanTag">Free</span></div>
+          <div class="row"><div><strong>Backup</strong><div class="desc" id="backupStatus">Ativo na nuvem e local</div></div><span class="pill ok">Seguro</span></div>
+          <div class="row"><div><strong>Banco local</strong><div class="desc">Dados salvos no navegador para protótipo</div></div><span class="pill warn">Demo</span></div>
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  <div class="footer-note">
+    <div class="panel">
+      Este HTML já está montado com uma base de dados simulada em JavaScript/localStorage para facilitar a integração futura com backend real, login, assinaturas, pagamentos, armazenamento em nuvem e monetização.
+    </div>
+  </div>
+
+  <button class="floating-voice" aria-label="Assistente por voz">🎤</button>
+  <button class="floating-sos" aria-label="SOS">SOS</button>
+
+  <script>
+    const DB_KEY = 'motorista_seguro_pro_db';
+
+    const defaultDB = {
+      user: {
+        id: 'user_001',
+        name: 'Motorista Demo',
+        email: 'motorista@email.com',
+        phone: '+55 91 99999-9999',
+        loginMethod: 'gmail',
+        plan: 'Pro',
+        backupMode: 'cloud+local',
+        accountStatus: 'Conectado com Gmail'
+      },
+      earnings: {
+        today: 284,
+        profit: 197,
+        onlineHours: '7h 18m',
+        goalProgress: 81
+      },
+      referral: {
+        link: 'https://motoristaseguro.pro/convite/MSP-001',
+        totalInvited: 6,
+        activeThisMonth: 3,
+        totalEarned: 18
+      },
+      security: {
+        recordingsBackup: true,
+        backupStatus: 'Ativo na nuvem e local',
+        secretWordsEnabled: true
+      },
+      emergencyContacts: [
+        { name: 'Contato 1', phone: '+55 91 90000-0001' },
+        { name: 'Contato 2', phone: '+55 91 90000-0002' }
+      ],
+      zones: [
+        { id: 'zone_001', name: 'Zona principal', limitKm: 500 }
+      ],
+      subscriptions: [
+        { id: 'sub_001', plan: 'Pro', status: 'active', billingCycle: 'monthly' }
+      ]
+    };
+
+    function loadDB() {
+      const saved = localStorage.getItem(DB_KEY);
+      if (!saved) {
+        localStorage.setItem(DB_KEY, JSON.stringify(defaultDB));
+        return structuredClone(defaultDB);
+      }
+      try {
+        return JSON.parse(saved);
+      } catch (e) {
+        localStorage.setItem(DB_KEY, JSON.stringify(defaultDB));
+        return structuredClone(defaultDB);
+      }
+    }
+
+    function saveDB(db) {
+      localStorage.setItem(DB_KEY, JSON.stringify(db));
+    }
+
+    function formatBRL(value) {
+      return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
+    }
+
+    const db = loadDB();
+
+    document.getElementById('accountStatus').textContent = db.user.accountStatus;
+    document.getElementById('accountPlanTag').textContent = db.user.plan;
+    document.getElementById('backupStatus').textContent = db.security.backupStatus;
+    document.getElementById('referralLinkText').textContent = db.referral.link;
+    document.getElementById('refTotal').textContent = db.referral.totalInvited;
+    document.getElementById('refActive').textContent = db.referral.activeThisMonth;
+    document.getElementById('refEarnings').textContent = formatBRL(db.referral.totalEarned);
+
+    document.getElementById('copyReferralBtn').addEventListener('click', async () => {
+      const text = db.referral.link;
+      try {
+        await navigator.clipboard.writeText(text);
+        alert('Link de indicação copiado!');
+      } catch (e) {
+        alert('Não foi possível copiar automaticamente. Link: ' + text);
+      }
+    });
+
+    // Exemplo de função pronta para monetização futura.
+    function updateUserPlan(newPlan) {
+      db.user.plan = newPlan;
+      if (db.subscriptions[0]) db.subscriptions[0].plan = newPlan;
+      saveDB(db);
+    }
+
+    // Exemplo de função pronta para login futuro.
+    function setLoginMethod(method) {
+      db.user.loginMethod = method;
+      db.user.accountStatus = method === 'gmail' ? 'Conectado com Gmail' : 'Conectado com celular';
+      saveDB(db);
+    }
+
+    // Exemplo de função pronta para programa de indicação.
+    function registerReferralPayment() {
+      db.referral.activeThisMonth += 1;
+      db.referral.totalEarned += 1;
+      saveDB(db);
+    }
+  </script>
+</body>
+</html>
